@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pernoite — Base Aérea de Brasília</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a2e1a;
+    --green-mid: #243b24;
+    --green-olive: #3d5c2a;
+    --green-bright: #5a8a3a;
+    --gold: #c8a84b;
+    --gold-dim: #9a7e38;
+    --cream: #f0ead8;
+    --white: #f8f6f0;
+    --red: #c0392b;
+    --bg: #111a11;
+    --surface: #1c2b1c;
+    --surface2: #243424;
+    --border: #2e472e;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { height:100%; }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Camo texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(61,92,42,.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(26,46,26,.15) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── HEADER ─────────────────────────────── */
+  header {
+    position: relative; z-index: 10;
+    background: var(--green-dark);
+    border-bottom: 3px solid var(--gold);
+    padding: 0;
+  }
+  .header-stripe {
+    height: 4px;
+    background: repeating-linear-gradient(90deg,
+      var(--green-olive) 0, var(--green-olive) 20px,
+      var(--green-dark) 20px, var(--green-dark) 40px
+    );
+  }
+  .header-inner {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+  }
+  .shield-icon {
+    width: 56px; height: 56px;
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    background: var(--green-mid);
+    display: grid; place-items: center;
+    font-size: 1.8rem;
+    box-shadow: 0 0 20px rgba(200,168,75,.15);
+  }
+  .header-org {
+    text-align: center;
+  }
+  .header-org .top-line {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .62rem;
+    letter-spacing: .2em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+  .header-org h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: .12em;
+    color: var(--gold);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .header-org .sub-line {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .6rem;
+    color: #5a7a5a;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ─── STATUS TICKER ──────────────────────── */
+  .status-ticker {
+    position: relative; z-index: 10;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: .55rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .7rem;
+    color: #5a7a5a;
+    letter-spacing: .08em;
+  }
+  .ticker-item strong { color: var(--cream); }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green-bright);
+    animation: blink 1.4s infinite;
+  }
+  .live-dot.red { background: var(--red); animation: none; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+  /* ─── MAIN ───────────────────────────────── */
+  main {
+    position: relative; z-index: 5;
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 3rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(0,0,0,.5);
+  }
+
+  .card-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 1.1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+  .card-header-icon { font-size: 1.2rem; }
+  .card-header h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1rem;
+    letter-spacing: .15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .card-header .card-date {
+    margin-left: auto;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .68rem;
+    color: #5a7a5a;
+  }
+
+  .card-body { padding: 1.75rem 1.5rem; }
+
+  /* Window closed panel */
+  .window-closed {
+    text-align: center;
+    padding: 2rem 1rem;
+  }
+  .window-closed .big-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .window-closed h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: .1em;
+    color: var(--red);
+    margin-bottom: .75rem;
+    text-transform: uppercase;
+  }
+  .window-closed p {
+    font-size: .9rem;
+    color: #5a7a5a;
+    line-height: 1.6;
+  }
+  .window-closed .next-open {
+    margin-top: 1.25rem;
+    padding: .75rem 1rem;
+    background: var(--green-dark);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .8rem;
+    color: var(--gold);
+  }
+
+  /* Fields */
+  .field { margin-bottom: 1.25rem; }
+  .field label {
+    display: block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .65rem;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #5a8a5a;
+    margin-bottom: .5rem;
+  }
+  .field-desc {
+    font-size: .78rem;
+    color: #4a6a4a;
+    margin-bottom: .5rem;
+    line-height: 1.4;
+  }
+
+  .input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--cream);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1.05rem;
+    padding: .8rem 1rem;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    -webkit-appearance: none;
+  }
+  .input::placeholder { color: #2e472e; }
+  .input:focus {
+    border-color: var(--green-bright);
+    box-shadow: 0 0 0 3px rgba(90,138,58,.18);
+  }
+  .input.error { border-color: var(--red); }
+
+  /* Rank selector */
+  .rank-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin-bottom: .5rem;
+  }
+  .rank-btn {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: #5a7a5a;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .78rem;
+    padding: .35rem .65rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .rank-btn:hover { border-color: var(--green-bright); color: var(--cream); }
+  .rank-btn.active {
+    background: var(--green-olive);
+    border-color: var(--green-bright);
+    color: var(--cream);
+    font-weight: 600;
+  }
+
+  .submit-btn {
+    width: 100%;
+    background: var(--green-olive);
+    border: 1px solid var(--green-bright);
+    border-radius: 4px;
+    color: var(--white);
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.15rem;
+    letter-spacing: .2em;
+    padding: .9rem;
+    cursor: pointer;
+    transition: all .18s;
+    text-transform: uppercase;
+    margin-top: .5rem;
+  }
+  .submit-btn:hover:not(:disabled) {
+    background: var(--green-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(90,138,58,.3);
+  }
+  .submit-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* Messages */
+  .msg {
+    padding: .85rem 1rem;
+    border-radius: 4px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .8rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.5;
+    animation: fadeDown .3s ease;
+  }
+  .msg-success { background: rgba(90,138,58,.12); border:1px solid #3d6a25; color: #7dc454; }
+  .msg-error   { background: rgba(192,57,43,.1);  border:1px solid #8b2e23; color: #e07060; }
+  @keyframes fadeDown {
+    from { opacity:0; transform:translateY(-6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* Success screen */
+  .success-screen {
+    text-align: center;
+    padding: 1.5rem .5rem 1rem;
+  }
+  .success-screen .check {
+    font-size: 3.5rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+  .success-screen h3 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: .1em;
+    color: var(--green-bright);
+    text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  .success-screen .name-display {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 1rem;
+    color: var(--gold);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: .6rem 1rem;
+    border-radius: 3px;
+    margin: 1rem auto;
+    max-width: 320px;
+    text-align: left;
+  }
+  .success-screen p {
+    font-size: .85rem;
+    color: #5a7a5a;
+    line-height: 1.6;
+  }
+  .register-another {
+    margin-top: 1.25rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: #5a7a5a;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .78rem;
+    padding: .6rem 1.2rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .register-another:hover { border-color: var(--green-bright); color: var(--cream); }
+
+  /* ─── FOOTER ──────────────────────────────── */
+  footer {
+    position: relative; z-index: 10;
+    text-align: center;
+    padding: .75rem;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .6rem;
+    color: #2e472e;
+    letter-spacing: .1em;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="header-inner">
+    <div class="shield-icon">✈️</div>
+    <div class="header-org">
+      <div class="top-line">Ministério da Defesa · Comando da Aeronáutica</div>
+      <h1>Autorização de Pernoite</h1>
+      <div class="sub-line">Base Aérea de Brasília · GSD-BR · CIaSI</div>
+    </div>
+  </div>
+</header>
+
+<div class="status-ticker">
+  <div class="ticker-item">
+    <div class="live-dot" id="liveDot"></div>
+    <span id="statusLabel">—</span>
+  </div>
+  <div class="ticker-item">🕐 <strong id="clockTicker">--:--</strong></div>
+  <div class="ticker-item">📅 <strong id="dateTicker">—</strong></div>
+  <div class="ticker-item">🪖 <strong id="countTicker">0</strong> inscritos</div>
+</div>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-header-icon">📋</span>
+      <h2>Inscrição para Pernoite</h2>
+      <span class="card-date" id="cardDate">—</span>
+    </div>
+    <div class="card-body" id="cardBody">
+      <!-- Filled by JS -->
+    </div>
+  </div>
+</main>
+
+<footer>
+  GSD-BR · COMPANHIA DE SEGURANÇA DAS INSTALAÇÕES · SISTEMA INTERNO
+</footer>
+
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const OPEN_HOUR  = 9;
+const CLOSE_HOUR = 14;
+const STORAGE_KEY  = 'pernoite_troops_v2';
+const STORAGE_DATE = 'pernoite_date_v2';
+
+const RANKS = ['S1','S2','SD','3S','CB','ST','1S','2S'];
+
+// ─── STATE ────────────────────────────────────────────────
+let troops = [];
+let selectedRank = 'S2';
+let submitted = false;
+
+// ─── INIT ─────────────────────────────────────────────────
+function init() {
+  loadTroops();
+  render();
+  setInterval(tick, 1000);
+  tick();
+}
+
+function loadTroops() {
+  const today = todayStr();
+  const savedDate = ls('pernoite_date_v2');
+  if (savedDate === today) {
+    troops = JSON.parse(ls('pernoite_troops_v2') || '[]');
+  } else {
+    troops = [];
+    lsSet('pernoite_date_v2', today);
+    lsSet('pernoite_troops_v2', '[]');
+  }
+}
+
+function saveTroops() {
+  lsSet('pernoite_troops_v2', JSON.stringify(troops));
+  lsSet('pernoite_date_v2', todayStr());
+}
+
+// ─── TICK ─────────────────────────────────────────────────
+function tick() {
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  const hh = String(h).padStart(2,'0'), mm = String(m).padStart(2,'0');
+  document.getElementById('clockTicker').textContent = `${hh}:${mm}`;
+
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('dateTicker').textContent =
+    `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  document.getElementById('cardDate').textContent =
+    `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}`;
+  document.getElementById('countTicker').textContent = troops.length;
+
+  const dot = document.getElementById('liveDot');
+  const label = document.getElementById('statusLabel');
+  const open = isOpen();
+  dot.className = 'live-dot' + (open ? '' : ' red');
+  label.textContent = open ? 'INSCRIÇÕES ABERTAS' : (h < OPEN_HOUR ? 'AGUARDANDO ABERTURA' : 'INSCRIÇÕES ENCERRADAS');
+
+  // Re-render if window state changes
+  const wasOpen = document.getElementById('cardBody').dataset.open === 'true';
+  if ((open ? 'true' : 'false') !== document.getElementById('cardBody').dataset.open) {
+    render();
+  }
+}
+
+function isOpen() {
+  const now = new Date();
+  const t = now.getHours() * 60 + now.getMinutes();
+  return t >= OPEN_HOUR * 60 && t < CLOSE_HOUR * 60;
+}
+
+// ─── RENDER ───────────────────────────────────────────────
+function render() {
+  const body = document.getElementById('cardBody');
+  body.dataset.open = isOpen() ? 'true' : 'false';
+
+  if (!isOpen()) {
+    const now = new Date();
+    const before = now.getHours() < OPEN_HOUR;
+    body.innerHTML = `
+      <div class="window-closed">
+        <div class="big-icon">${before ? '⏳' : '🔒'}</div>
+        <h3>${before ? 'Ainda não abriu' : 'Inscrições encerradas'}</h3>
+        <p>${before
+          ? `As inscrições para o pernoite de hoje abrem às <strong style="color:var(--gold)">09:00</strong> e fecham às <strong style="color:var(--gold)">14:00</strong>.`
+          : `As inscrições encerraram às 14:00. O documento de hoje já está disponível para impressão.`
+        }</p>
+        <div class="next-open">
+          ${before ? '⌚ Próxima abertura: 09:00 de hoje' : '📋 Próxima abertura: 09:00 de amanhã'}
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (submitted) {
+    renderSuccess();
+    return;
+  }
+
+  body.innerHTML = `
+    <div id="msgBox"></div>
+
+    <div class="field">
+      <label>Sua Graduação</label>
+      <div class="rank-row" id="rankRow">
+        ${RANKS.map(r => `
+          <button class="rank-btn ${r === selectedRank ? 'active' : ''}"
+            onclick="selectRank('${r}')">${r}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Nome de Guerra</label>
+      <div class="field-desc">Como você é chamado (ex: Madeira, Paulo Gomes, L. Silva)</div>
+      <input type="text" id="nameInput" class="input"
+        placeholder="Digite seu nome de guerra"
+        maxlength="40"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        oninput="this.value = this.value.toUpperCase()"
+      />
+    </div>
+
+    <div class="field">
+      <label>SARAM</label>
+      <div class="field-desc">Seu número de matrícula (7 dígitos)</div>
+      <input type="text" id="saramInput" class="input"
+        placeholder="Ex: 7795939"
+        maxlength="10"
+        inputmode="numeric"
+        autocomplete="off"
+        oninput="this.value = this.value.replace(/[^0-9]/g,'')"
+      />
+    </div>
+
+    <button class="submit-btn" onclick="handleSubmit()">
+      ✔ CONFIRMAR PERNOITE
+    </button>
+  `;
+
+  document.getElementById('nameInput').focus();
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('saramInput').focus();
+  });
+  document.getElementById('saramInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSubmit();
+  });
+}
+
+function renderSuccess() {
+  const last = troops[troops.length - 1];
+  document.getElementById('cardBody').innerHTML = `
+    <div class="success-screen">
+      <span class="check">✅</span>
+      <h3>Inscrição confirmada!</h3>
+      <div class="name-display">
+        🪖 ${last.name}
+      </div>
+      <p>Você está inscrito para o pernoite de hoje.<br>
+      O documento será gerado automaticamente às 14:00.</p>
+      <br>
+      <button class="register-another" onclick="resetForm()">
+        + Inscrever outro militar
+      </button>
+    </div>
+  `;
+}
+
+// ─── ACTIONS ──────────────────────────────────────────────
+function selectRank(r) {
+  selectedRank = r;
+  document.querySelectorAll('.rank-btn').forEach(b => {
+    b.className = 'rank-btn' + (b.textContent.trim() === r ? ' active' : '');
+  });
+}
+
+function handleSubmit() {
+  const nameEl  = document.getElementById('nameInput');
+  const saramEl = document.getElementById('saramInput');
+  const name  = (nameEl?.value || '').trim().toUpperCase();
+  const saram = (saramEl?.value || '').trim();
+
+  if (!name || name.length < 2) {
+    showMsg('Digite seu nome de guerra.', 'error');
+    nameEl?.classList.add('error');
+    nameEl?.focus();
+    return;
+  }
+  if (!saram || saram.length < 6) {
+    showMsg('Digite um SARAM válido (mínimo 6 dígitos).', 'error');
+    saramEl?.classList.add('error');
+    saramEl?.focus();
+    return;
+  }
+
+  const fullName = `${selectedRank} ${name} ${saram}`;
+
+  // Duplicate check by SARAM
+  if (troops.some(t => t.saram === saram)) {
+    showMsg(`⚠ O SARAM ${saram} já está inscrito para hoje.`, 'error');
+    return;
+  }
+
+  troops.push({ rank: selectedRank, warName: name, saram, name: fullName, time: nowHHMM() });
+  saveTroops();
+  submitted = true;
+  render();
+}
+
+function resetForm() {
+  submitted = false;
+  render();
+}
+
+function showMsg(txt, type) {
+  const box = document.getElementById('msgBox');
+  if (!box) return;
+  box.innerHTML = `<div class="msg msg-${type}">${txt}</div>`;
+  setTimeout(() => { if (box) box.innerHTML = ''; }, 4000);
+}
+
+// ─── HELPERS ──────────────────────────────────────────────
+function todayStr() {
+  return new Date().toISOString().slice(0,10);
+}
+function nowHHMM() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+function ls(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function lsSet(k,v) { try { localStorage.setItem(k,v); } catch(e) {} }
+
+// ─── BOOT ────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

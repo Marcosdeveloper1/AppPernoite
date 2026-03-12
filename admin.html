@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Pernoite GSD-BR</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<!-- SheetJS for Excel generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --green-dark: #0f1f0f;
+    --green-mid: #182818;
+    --green-olive: #2d4a1e;
+    --green-bright: #4a7a2e;
+    --gold: #c8a84b;
+    --gold-dim: #8a6e2e;
+    --cream: #f0ead8;
+    --red: #c0392b;
+    --bg: #0a140a;
+    --surface: #141e14;
+    --surface2: #1c2a1c;
+    --border: #243824;
+    --text-muted: #4a6a4a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--cream);
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--green-dark);
+    border-bottom: 2px solid var(--gold);
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .brand { display:flex; align-items:center; gap:.75rem; }
+  .brand-icon {
+    width: 40px; height: 40px;
+    background: var(--green-mid);
+    border: 1px solid var(--gold-dim);
+    border-radius: 3px;
+    display: grid; place-items: center;
+    font-size: 1.3rem;
+  }
+  .brand h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.2rem;
+    letter-spacing: .12em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .brand p {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .6rem;
+    color: var(--text-muted);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .admin-badge {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .65rem;
+    background: rgba(192,57,43,.15);
+    border: 1px solid rgba(192,57,43,.4);
+    color: #e07060;
+    padding: .3rem .75rem;
+    border-radius: 2px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+  }
+
+  /* ─── LAYOUT ─── */
+  .page { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  .grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: start; }
+
+  /* ─── PANEL ─── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .panel:last-child { margin-bottom: 0; }
+  .panel-head {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: .75rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .5rem;
+  }
+  .panel-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: .9rem;
+    letter-spacing: .15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .panel-body { padding: 1.25rem; }
+
+  /* ─── TABLE ─── */
+  .troop-table { width: 100%; border-collapse: collapse; }
+  .troop-table th {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .62rem;
+    letter-spacing: .15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    text-align: left;
+    padding: .5rem .75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .troop-table td {
+    font-family: 'Source Code Pro', monospace;
+    font-size: .82rem;
+    color: var(--cream);
+    padding: .55rem .75rem;
+    border-bottom: 1px solid rgba(36,56,36,.5);
+  }
+  .troop-table tr:last-child td { border-bottom: none; }
+  .troop-table tr:hover td { background: rgba(36,56,36,.3); }
+  .troop-table .num { color: var(--text-muted); font-size: .7rem; }
+  .troop-table .time-col { color: var(--text-muted); font-size: .72rem; }
+  .del-btn {
+    background: none; border: 1px solid rgba(192,57,43,.3);
+    color: #e07060; border-radius: 2px;
+    padding: .2rem .45rem; cursor: pointer; font-size: .72rem;
+    transition: all .15s;
+  }
+  .del-btn:hover { background: rgba(192,57,43,.12); border-color: var(--red); }
+
+  .empty-msg {
+    text-align: center; padding: 2rem;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .8rem; color: var(--text-muted);
+  }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .info-block { margin-bottom: 1rem; }
+  .info-block:last-child { margin-bottom: 0; }
+  .info-row {
+    display: flex; justify-content: space-between;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .75rem;
+    padding: .35rem 0;
+    border-bottom: 1px solid rgba(36,56,36,.5);
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-row .lbl { color: var(--text-muted); }
+  .info-row .val { color: var(--cream); font-weight: 600; }
+  .info-row .val.open { color: #7dc454; }
+  .info-row .val.closed { color: #e07060; }
+
+  /* Form fields */
+  .field { margin-bottom: 1rem; }
+  .field label {
+    display: block;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .62rem;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: .4rem;
+  }
+  .input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: 'Source Code Pro', monospace;
+    font-size: .82rem;
+    padding: .6rem .85rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .input:focus { border-color: var(--green-bright); }
+
+  /* Buttons */
+  .btn-xl {
+    width: 100%;
+    background: var(--gold);
+    border: none;
+    border-radius: 4px;
+    color: #1a1200;
+    font-family: 'Oswald', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: .2em;
+    padding: .95rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .18s;
+  }
+  .btn-xl:hover:not(:disabled) {
+    background: var(--cream);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(200,168,75,.25);
+  }
+  .btn-xl:disabled { opacity: .35; cursor: not-allowed; }
+
+  .btn-sm {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-muted);
+    font-family: 'Source Code Pro', monospace;
+    font-size: .7rem;
+    padding: .35rem .75rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn-sm:hover { border-color: var(--green-bright); color: var(--cream); }
+
+  .btn-add {
+    background: var(--green-olive);
+    border: 1px solid var(--green-bright);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: 'Source Code Pro', monospace;
+    font-size: .8rem;
+    padding: .55rem 1rem;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-add:hover { background: var(--green-bright); }
+
+  /* Add form row */
+  .add-row { display:flex; gap:.5rem; align-items: flex-start; flex-wrap: wrap; }
+  .add-row .input { flex: 1; min-width: 120px; }
+
+  /* Msg */
+  .msg {
+    padding: .65rem .9rem;
+    border-radius: 3px;
+    font-family: 'Source Code Pro', monospace;
+    font-size: .75rem;
+    margin-bottom: 1rem;
+    animation: fadeIn .25s ease;
+  }
+  .msg-success { background: rgba(90,138,58,.1); border:1px solid #3a6a20; color: #7dc454; }
+  .msg-error   { background: rgba(192,57,43,.1); border:1px solid #8b2e23; color: #e07060; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* Paste area */
+  .paste-area {
+    width: 100%;
+    background: var(--bg);
+    border: 1px dashed var(--border);
+    border-radius: 3px;
+    color: var(--cream);
+    font-family: 'Source Code Pro', monospace;
+    font-size: .78rem;
+    padding: .75rem;
+    min-height: 90px;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+    transition: border-color .2s;
+  }
+  .paste-area:focus { border-color: var(--green-bright); }
+  .paste-area::placeholder { color: #2e472e; }
+  .paste-hint { font-size:.65rem; color:var(--text-muted); margin-top:.3rem; letter-spacing:.05em; }
+
+  /* Divider */
+  .divider {
+    display:flex; align-items:center; gap:.75rem; margin: 1rem 0;
+  }
+  .divider::before, .divider::after {
+    content:''; flex:1; height:1px; background:var(--border);
+  }
+  .divider span {
+    font-family:'Source Code Pro',monospace; font-size:.62rem;
+    color:var(--text-muted); letter-spacing:.1em; text-transform:uppercase;
+    white-space:nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: 1fr; }
+    .page { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🛡️</div>
+    <div>
+      <h1>Painel Administrativo</h1>
+      <p>Pernoite GSD-BR · CIaSI</p>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+    <div style="font-family:'Source Code Pro',monospace;font-size:.75rem;color:var(--text-muted);">
+      🕐 <span id="clock">--:--:--</span> &nbsp;|&nbsp; <span id="dateFmt">—</span>
+    </div>
+    <span class="admin-badge">🔐 ADMIN</span>
+    <a href="index.html" style="font-family:'Source Code Pro',monospace;font-size:.7rem;color:var(--text-muted);text-decoration:none;border:1px solid var(--border);padding:.3rem .7rem;border-radius:3px;">
+      ← Página dos Militares
+    </a>
+  </div>
+</header>
+
+<div class="page">
+  <div class="grid">
+
+    <!-- LEFT -->
+    <div>
+
+      <!-- ADD MILITARY -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">➕ Adicionar Militar</span>
+        </div>
+        <div class="panel-body">
+          <div id="msgBoxAdd"></div>
+
+          <!-- Individual -->
+          <div style="margin-bottom:.75rem;">
+            <div class="add-row">
+              <select id="addRank" class="input" style="max-width:80px;cursor:pointer;">
+                <option>S1</option><option selected>S2</option><option>SD</option>
+                <option>3S</option><option>CB</option><option>ST</option>
+                <option>1S</option><option>2S</option>
+              </select>
+              <input type="text" id="addName" class="input" placeholder="Nome de guerra" autocomplete="off"
+                oninput="this.value=this.value.toUpperCase()" />
+              <input type="text" id="addSaram" class="input" style="max-width:110px;"
+                placeholder="SARAM" inputmode="numeric" maxlength="10"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+              <button class="btn-add" onclick="addManual()">ADICIONAR</button>
+            </div>
+          </div>
+
+          <div class="divider"><span>ou cole a lista do grupo</span></div>
+
+          <!-- Batch paste -->
+          <textarea id="pasteArea" class="paste-area"
+            placeholder="Cole aqui a mensagem do WhatsApp/Telegram:&#10;S2 Madeira 7796080&#10;S2 Leonel 7795939&#10;S2 Naon 7795157&#10;..."></textarea>
+          <p class="paste-hint">⟶ O sistema reconhece linhas com graduação (S1, S2, SD, etc.) automaticamente</p>
+          <div style="display:flex;gap:.5rem;margin-top:.6rem;">
+            <button class="btn-add" onclick="importPaste()">⬆ IMPORTAR LISTA</button>
+            <button class="btn-sm" onclick="document.getElementById('pasteArea').value=''">LIMPAR</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TROOP LIST -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-title">👥 Lista de Hoje (<span id="listCount">0</span>)</span>
+          <button class="btn-sm" onclick="clearAll()">🗑 Limpar tudo</button>
+        </div>
+        <div class="panel-body" style="padding:0;">
+          <div id="msgBoxList"></div>
+          <div id="troopTableWrap"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+      <!-- Status -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">📊 Status</span></div>
+        <div class="panel-body">
+          <div class="info-row"><span class="lbl">Janela</span><span class="val" id="sideStatus">—</span></div>
+          <div class="info-row"><span class="lbl">Inscritos</span><span class="val" id="sideCount">0</span></div>
+          <div class="info-row"><span class="lbl">Data pernoite</span><span class="val" id="sideDate">—</span></div>
+          <div class="info-row"><span class="lbl">Fechamento</span><span class="val">14:00</span></div>
+        </div>
+      </div>
+
+      <!-- Config -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-title">⚙️ Documento</span></div>
+        <div class="panel-body">
+          <div class="field">
+            <label>Data do pernoite</label>
+            <input type="date" id="cfgDate" class="input" />
+          </div>
+          <div class="field">
+            <label>Encarregado / Auxiliar</label>
+            <input type="text" id="cfgEncarregado" class="input"
+              value="ALAN FLOR DA SILVA LIMA 2º SGT" />
+          </div>
+          <div class="field">
+            <label>Posto / Função</label>
+            <input type="text" id="cfgEncarregadoFuncao" class="input"
+              value="Encarregado/Auxiliar da CiaSI" />
+          </div>
+          <div class="field">
+            <label>Comandante CIaSI</label>
+            <input type="text" id="cfgComandante" class="input"
+              value="MARCUS VINÍCIUS BRAGA AIRES 2º TEN QOCON TEC SED" />
+          </div>
+          <div class="field">
+            <label>Posto / Função</label>
+            <input type="text" id="cfgComandanteFuncao" class="input"
+              value="Comandante da CiaSI" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Generate -->
+      <button class="btn-xl" onclick="generateExcel()" id="genBtn">
+        📥 GERAR DOCUMENTO XLSX
+      </button>
+      <p style="font-family:'Source Code Pro',monospace;font-size:.62rem;color:var(--text-muted);text-align:center;margin-top:-.75rem;">
+        Gera o arquivo Excel idêntico ao modelo oficial, pronto para imprimir
+      </p>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────
+let troops = [];
+
+function loadTroops() {
+  const today = todayStr();
+  const savedDate = ls('pernoite_date_v2');
+  if (savedDate === today) {
+    troops = JSON.parse(ls('pernoite_troops_v2') || '[]');
+  } else {
+    troops = [];
+  }
+}
+function saveTroops() {
+  lsSet('pernoite_troops_v2', JSON.stringify(troops));
+  lsSet('pernoite_date_v2', todayStr());
+}
+
+// ─── CLOCK ────────────────────────────────────────────────
+function startClock() {
+  setInterval(updateClock, 1000);
+  updateClock();
+}
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    [n.getHours(),n.getMinutes(),n.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  document.getElementById('dateFmt').textContent =
+    `${n.getDate()} ${months[n.getMonth()]} ${n.getFullYear()}`;
+  const open = isOpen();
+  document.getElementById('sideStatus').textContent = open ? 'ABERTA' : 'FECHADA';
+  document.getElementById('sideStatus').className = 'val ' + (open ? 'open' : 'closed');
+  document.getElementById('sideCount').textContent = troops.length;
+  document.getElementById('sideDate').textContent = fmtDateBR(new Date(document.getElementById('cfgDate').value + 'T12:00:00'));
+}
+function isOpen() {
+  const t = new Date(); return t.getHours()*60+t.getMinutes() >= 9*60 && t.getHours()*60+t.getMinutes() < 14*60;
+}
+
+// ─── RENDER TABLE ─────────────────────────────────────────
+function renderTable() {
+  document.getElementById('listCount').textContent = troops.length;
+  document.getElementById('sideCount').textContent = troops.length;
+  const wrap = document.getElementById('troopTableWrap');
+  if (troops.length === 0) {
+    wrap.innerHTML = '<div class="empty-msg">🪖 Nenhum militar inscrito</div>';
+    return;
+  }
+  wrap.innerHTML = `<table class="troop-table">
+    <thead><tr>
+      <th>#</th><th>Nome completo</th><th>SARAM</th><th>Hora</th><th></th>
+    </tr></thead>
+    <tbody>${troops.map((t,i) => `
+      <tr>
+        <td class="num">${String(i+1).padStart(2,'0')}</td>
+        <td>${t.name}</td>
+        <td>${t.saram}</td>
+        <td class="time-col">${t.time}</td>
+        <td><button class="del-btn" onclick="removeTroop(${i})">✕</button></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+// ─── ADD / REMOVE ─────────────────────────────────────────
+function addManual() {
+  const rank  = document.getElementById('addRank').value;
+  const name  = document.getElementById('addName').value.trim().toUpperCase();
+  const saram = document.getElementById('addSaram').value.trim();
+  if (!name) { showMsg('msgBoxAdd','Digite o nome de guerra.','error'); return; }
+  if (!saram || saram.length < 6) { showMsg('msgBoxAdd','SARAM inválido.','error'); return; }
+  if (troops.some(t => t.saram === saram)) { showMsg('msgBoxAdd',`SARAM ${saram} já cadastrado.`,'error'); return; }
+  troops.push({ rank, warName: name, saram, name: `${rank} ${name} ${saram}`, time: nowHHMM() });
+  saveTroops(); renderTable();
+  document.getElementById('addName').value = '';
+  document.getElementById('addSaram').value = '';
+  showMsg('msgBoxAdd',`✓ ${rank} ${name} adicionado.`,'success');
+  document.getElementById('addName').focus();
+}
+
+function importPaste() {
+  const raw = document.getElementById('pasteArea').value;
+  const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+  const rankRe = /^(S1|S2|SD|3S|CB|ST|1S|2S|SGT|CAP|TEN|MAJ|CEL)\s/i;
+  let added = 0, skipped = 0;
+  for (const line of lines) {
+    const clean = line.replace(/[\u200B-\u200D\uFEFF]/g,'').trim().toUpperCase();
+    if (!rankRe.test(clean)) continue;
+    // Remove timestamp at end
+    const parts = clean.replace(/\s+\d{2}:\d{2}$/, '').trim().split(/\s+/);
+    if (parts.length < 2) continue;
+    const rank = parts[0];
+    const saram = parts[parts.length - 1];
+    const warName = parts.slice(1, -1).join(' ');
+    // Check if last part looks like SARAM (numeric, 6-8 digits)
+    const saramValid = /^\d{6,10}$/.test(saram);
+    const fullName = saramValid ? `${rank} ${warName} ${saram}` : clean;
+    const saramKey = saramValid ? saram : clean;
+    if (troops.some(t => t.saram === saramKey)) { skipped++; continue; }
+    troops.push({ rank, warName: saramValid ? warName : clean, saram: saramKey, name: fullName, time: nowHHMM() });
+    added++;
+  }
+  saveTroops(); renderTable();
+  if (added > 0) showMsg('msgBoxAdd', `✓ ${added} militar(es) importado(s).${skipped ? ` ${skipped} duplicado(s).` : ''}`, 'success');
+  else showMsg('msgBoxAdd', 'Nenhum nome reconhecido. Formato esperado: S2 Nome 7795939', 'error');
+}
+
+function removeTroop(i) {
+  const name = troops[i].name;
+  troops.splice(i,1);
+  saveTroops(); renderTable();
+  showMsg('msgBoxList', `✗ ${name} removido.`, 'error');
+}
+
+function clearAll() {
+  if (!confirm('Limpar toda a lista de hoje?')) return;
+  troops = []; saveTroops(); renderTable();
+}
+
+// ─── GENERATE XLSX ────────────────────────────────────────
+function generateExcel() {
+  if (troops.length === 0) {
+    alert('Adicione pelo menos um militar antes de gerar o documento.');
+    return;
+  }
+
+  const dateVal = document.getElementById('cfgDate').value;
+  const docDate = dateVal ? new Date(dateVal + 'T12:00:00') : new Date();
+  const dateDDMM = fmtDateBR(docDate);         // 11/03/2026
+  const dateFull = fmtDateFull(docDate);        // BRASÍLIA, 10 DE MARÇO DE 2026
+  const encarregado = document.getElementById('cfgEncarregado').value;
+  const encarregadoFn = document.getElementById('cfgEncarregadoFuncao').value;
+  const comandante  = document.getElementById('cfgComandante').value;
+  const comandanteFn = document.getElementById('cfgComandanteFuncao').value;
+
+  const WB = XLSX.utils.book_new();
+  const ws = {};
+
+  // Helper: set cell
+  function C(addr, v, bold, center, border, fontSize) {
+    ws[addr] = { v, t: typeof v === 'number' ? 'n' : 's', s: {} };
+    const s = {};
+    if (bold || center || border || fontSize) {
+      s.font = {};
+      if (bold) s.font.bold = true;
+      if (fontSize) s.font.sz = fontSize;
+      s.alignment = {};
+      if (center) { s.alignment.horizontal = 'center'; s.alignment.vertical = 'center'; }
+      s.alignment.wrapText = true;
+      if (border) {
+        const thin = { style: 'thin', color: { rgb: '000000' } };
+        s.border = { top: thin, bottom: thin, left: thin, right: thin };
+      }
+    }
+    ws[addr].s = s;
+  }
+
+  // ── Build sheet data ──────────────────────────────────
+  // Rows 1-5: logo placeholder
+  C('A6','MINISTÉRIO DA DEFESA', true, true, false, 12);
+  C('A7','COMANDO DA AERONÁUTICA', false, true);
+  C('A8','BASE AÉREA DE BRASÍLIA', false, true);
+  C('A9','GRUPO DE SEGURANÇA E DEFESA', false, true);
+  C('A10','COMPANHIA DE SEGURANÇA DAS INSTALAÇÕES', false, true);
+  // Row 11 empty
+  C('A12','     AUTORIZAÇÃO DE PERNOITE', true, true, false, 13);
+  // Rows 13-14 empty
+  C('B15','OS MILITARES RELACIONADOS ESTÃO AUTORIZADOS À PERNOITAR NO ALOJAMENTO ´´A´´ E  ´´B``', true, true);
+  C('B16',`                                                                     DO GSD-BR NO DIA  ${dateDDMM}`, true, false);
+  // Row 17 empty
+  C('A18',' EFETIVO', true, true, false, 11);
+
+  // Troop rows starting at row 19
+  const startRow = 19;
+  troops.forEach((t, i) => {
+    const row = startRow + i;
+    C(`E${row}`, t.name, true, false, true, 11);
+  });
+
+  // Empty rows for remaining slots (at least 5 empty after last name)
+  const lastTroopRow = startRow + troops.length - 1;
+  for (let r = lastTroopRow + 1; r <= lastTroopRow + 5; r++) {
+    C(`E${r}`, '', false, false, true, 11);
+  }
+
+  // Signature section - calculate where it goes
+  const sigBase = Math.max(lastTroopRow + 8, 43);
+  C(`A${sigBase}`, dateFull, true, true);
+  C(`A${sigBase+2}`, '________________________________________', false, true);
+  C(`A${sigBase+3}`, encarregado, false, true);
+  C(`G${sigBase+3}`, ' ' + comandante, false, true);
+  C(`A${sigBase+4}`, encarregadoFn, false, true);
+  C(`E${sigBase+4}`, comandanteFn, false, true);
+
+  // ── Merges ──────────────────────────────────────────
+  ws['!merges'] = [
+    { s:{r:0,c:0}, e:{r:4,c:8} },   // A1:I5 logo area
+    { s:{r:5,c:0}, e:{r:5,c:8} },   // A6:I6
+    { s:{r:6,c:0}, e:{r:6,c:8} },   // A7:I7
+    { s:{r:7,c:0}, e:{r:7,c:8} },   // A8:I8
+    { s:{r:8,c:0}, e:{r:8,c:8} },   // A9:I9
+    { s:{r:9,c:0}, e:{r:9,c:8} },   // A10:I10
+    { s:{r:10,c:0}, e:{r:10,c:8} }, // A11:I11
+    { s:{r:11,c:0}, e:{r:11,c:8} }, // A12:I12
+    { s:{r:12,c:0}, e:{r:12,c:8} }, // A13:I13
+    { s:{r:13,c:0}, e:{r:13,c:8} }, // A14:I14
+    { s:{r:14,c:1}, e:{r:14,c:8} }, // B15:I15
+    { s:{r:15,c:1}, e:{r:15,c:8} }, // B16:I16
+    { s:{r:17,c:0}, e:{r:17,c:8} }, // A18:I18
+    { s:{r:sigBase-1,c:0},   e:{r:sigBase-1,c:8} },   // date row
+    { s:{r:sigBase+1,c:0},   e:{r:sigBase+1,c:2} },   // left sig line
+    { s:{r:sigBase+2,c:0},   e:{r:sigBase+2,c:2} },   // encarregado name
+    { s:{r:sigBase+3,c:0},   e:{r:sigBase+3,c:2} },   // encarregado funcao
+    { s:{r:sigBase+1,c:4},   e:{r:sigBase+1,c:8} },   // right sig line
+    { s:{r:sigBase+2,c:6},   e:{r:sigBase+2,c:8} },   // comandante name
+    { s:{r:sigBase+3,c:4},   e:{r:sigBase+3,c:8} },   // comandante funcao
+  ];
+
+  // ── Column widths ────────────────────────────────────
+  ws['!cols'] = [
+    { wch: 13.5 }, // A
+    { wch: 12.5 }, // B
+    { wch: 18.6 }, // C
+    { wch: 10.0 }, // D
+    { wch: 30.0 }, // E (wider for long names)
+    { wch: 12.6 }, // F
+    { wch: 12.5 }, // G
+    { wch: 13.0 }, // H
+    { wch: 13.0 }, // I
+  ];
+
+  // ── Row heights ──────────────────────────────────────
+  ws['!rows'] = [];
+  for (let i = 0; i < sigBase + 6; i++) ws['!rows'].push({ hpt: 18 });
+  // Slightly taller header rows
+  [13,14,15,16].forEach(r => { if (ws['!rows'][r]) ws['!rows'][r] = { hpt: 20 }; });
+
+  // ── Sheet ref ────────────────────────────────────────
+  ws['!ref'] = `A1:I${sigBase + 5}`;
+
+  XLSX.utils.book_append_sheet(WB, ws, 'Planilha1');
+
+  // ── Page setup for A4 print ──────────────────────────
+  ws['!pageSetup'] = {
+    paperSize: 9,        // A4
+    orientation: 'portrait',
+    fitToPage: true,
+    fitToWidth: 1,
+    fitToHeight: 0,
+    scale: 95,
+  };
+
+  // ── Print margins (cm → inches) ──────────────────────
+  ws['!margins'] = {
+    left: 0.79, right: 0.79,
+    top: 1.00, bottom: 1.00,
+    header: 0.31, footer: 0.31
+  };
+
+  // ── Download ─────────────────────────────────────────
+  const today = docDate;
+  const fname = `Autorizacao_Pernoite_${String(today.getDate()).padStart(2,'0')}_${String(today.getMonth()+1).padStart(2,'0')}_${today.getFullYear()}.xlsx`;
+  XLSX.writeFile(WB, fname);
+
+  showMsg('msgBoxAdd', `✅ Documento "${fname}" gerado e baixado com sucesso!`, 'success');
+}
+
+// ─── HELPERS ──────────────────────────────────────────────
+function fmtDateBR(d) {
+  if (!d || isNaN(d)) return '—';
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+function fmtDateFull(d) {
+  const months = ['JANEIRO','FEVEREIRO','MARÇO','ABRIL','MAIO','JUNHO',
+                  'JULHO','AGOSTO','SETEMBRO','OUTUBRO','NOVEMBRO','DEZEMBRO'];
+  return `BRASÍLIA, ${d.getDate()} DE ${months[d.getMonth()]} DE ${d.getFullYear()}`;
+}
+function nowHHMM() {
+  const n = new Date();
+  return `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+}
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function ls(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function lsSet(k,v) { try { localStorage.setItem(k,v); } catch(e) {} }
+function showMsg(id, txt, type) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.innerHTML = `<div class="msg msg-${type}">${txt}</div>`;
+  setTimeout(() => { if(box) box.innerHTML = ''; }, 5000);
+}
+
+// Enter keys for add form
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('addName').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('addSaram').focus();
+  });
+  document.getElementById('addSaram').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addManual();
+  });
+});
+
+// ─── INIT ─────────────────────────────────────────────────
+loadTroops();
+renderTable();
+startClock();
+
+// Set default date
+const today = new Date();
+document.getElementById('cfgDate').value = today.toISOString().slice(0,10);
+document.getElementById('sideDate').textContent = fmtDateBR(today);
+</script>
+</body>
+</html>
